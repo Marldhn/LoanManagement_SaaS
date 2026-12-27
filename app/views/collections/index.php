@@ -1057,30 +1057,7 @@ require APP_PATH .
             </div>
 
 
-            <div class="collections-header-actions">
 
-
-                <a
-                    href="index.php?url=collections/create"
-                    class="btn btn-primary"
-                >
-
-                    + Record Payment
-
-                </a>
-
-
-                <a
-                    href="index.php?url=loans"
-                    class="btn btn-secondary"
-                >
-
-                    View Loans
-
-                </a>
-
-
-            </div>
 
 
         </div>

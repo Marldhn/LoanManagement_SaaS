@@ -25,6 +25,50 @@ $tenantRole = $tenantRole ?? ($_SESSION['tenant_role'] ?? null);
 
 $settings = $settings ?? ($_SESSION['settings'] ?? []);
 
+if (!is_array($settings)) {
+    $settings = [];
+}
+
+/*
+|--------------------------------------------------------------------------
+| SIDEBAR LOGO
+|--------------------------------------------------------------------------
+|
+| The logo is saved in the database (settings table, key "sidebar_logo").
+| Only the Settings page loads that table, so on every other page
+| $settings is empty and the sidebar had no logo to show.
+| Look the logo up here so it appears on every page.
+|
+*/
+
+if (empty($settings['sidebar_logo'])) {
+
+    try {
+
+        $sidebarBusinessId = (int) Auth::businessId();
+
+        if ($sidebarBusinessId > 0) {
+
+            $sidebarSavedSettings =
+                (new Setting())->all($sidebarBusinessId);
+
+            if (!empty($sidebarSavedSettings['sidebar_logo'])) {
+
+                $settings['sidebar_logo'] =
+                    $sidebarSavedSettings['sidebar_logo'];
+
+            }
+
+        }
+
+    } catch (Throwable $e) {
+
+        /* If the lookup fails, show the sidebar without a logo. */
+
+    }
+
+}
+
 $isSuperAdmin = ($user['role'] ?? '') === 'super_admin';
 
 $isBusinessAdmin = in_array(

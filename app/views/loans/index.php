@@ -294,8 +294,27 @@ foreach($loans as $loan){
 .loan-penalty-list li{margin-bottom:8px;line-height:1.45}
 .loan-penalty-amount{font-weight:700;color:var(--lm-brass-ink)}
 .loan-penalty-reason{display:block;font-size:12px;color:var(--lm-ink-500);margin-top:2px}
+
+/* FILTER BAR */
+.loan-filter-card{background:var(--lm-surface);border:1px solid var(--lm-line);border-radius:12px;padding:18px 20px;margin-top:20px}
+.loan-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.loan-filter-search{grid-column:span 2}
+.loan-filter-group{min-width:0}
+.loan-filter-label{display:block;margin-bottom:6px;color:var(--lm-ink-700);font-size:12px;font-weight:600}
+.loan-filter-input,.loan-filter-select{width:100%;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--lm-line);border-radius:8px;background:var(--lm-surface);color:var(--lm-ink-900);font-family:inherit;font-size:13px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.loan-filter-input:focus,.loan-filter-select:focus{border-color:var(--lm-brass);box-shadow:0 0 0 3px rgba(184,134,15,.14)}
+.loan-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:16px;padding-top:14px;border-top:1px solid var(--lm-line-soft)}
+.loan-filter-count{color:var(--lm-ink-500);font-size:13px}
+.loan-filter-count strong{color:var(--lm-ink-900)}
+.loan-filter-reset{height:36px;padding:0 14px;border:1px solid var(--lm-line);border-radius:8px;background:var(--lm-surface);color:var(--lm-ink-700);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s ease}
+.loan-filter-reset:hover{background:var(--lm-surface-tint)}
+.loan-filter-empty{display:none;margin-top:20px;padding:45px 20px;background:var(--lm-surface);border:1px solid var(--lm-line);border-radius:12px;text-align:center}
+.loan-filter-empty h3{margin:0 0 6px;color:var(--lm-ink-900);font-size:16px}
+.loan-filter-empty p{margin:0;color:var(--lm-ink-500);font-size:13px}
+
 @media(max-width:1100px){
     .loan-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .loan-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
     .loan-form-grid,.loan-details-grid,.penalty-summary-grid{grid-template-columns:1fr}
@@ -305,9 +324,13 @@ foreach($loans as $loan){
     .loan-decision-actions form{width:100%}
     .loan-decision-button{width:100%}
     .modal-footer{justify-content:stretch}
+    .loan-filter-grid{grid-template-columns:1fr}
+    .loan-filter-search{grid-column:auto}
+    .loan-filter-footer{flex-direction:column;align-items:stretch}
+    .loan-filter-reset{width:100%}
 }
 @media(prefers-reduced-motion:reduce){
-    .loan-decision-button,.loan-action-button,.loan-action-item{transition:none}
+    .loan-decision-button,.loan-action-button,.loan-action-item,.loan-filter-input,.loan-filter-select,.loan-filter-reset{transition:none}
 }
 </style>
 </head>
@@ -380,9 +403,90 @@ foreach($loans as $loan){
 
 <?php else: ?>
 
-<div class="table-container" style="margin-top:20px">
+<!-- FILTER BAR -->
 
-<table>
+<div class="loan-filter-card">
+
+<div class="loan-filter-grid">
+
+<div class="loan-filter-group loan-filter-search">
+<label class="loan-filter-label" for="loanFilterSearch">Search</label>
+<input type="text" id="loanFilterSearch" class="loan-filter-input" placeholder="Loan number or borrower name..." autocomplete="off">
+</div>
+
+<div class="loan-filter-group">
+<label class="loan-filter-label" for="loanFilterStatus">Status</label>
+<select id="loanFilterStatus" class="loan-filter-select">
+<option value="">All Statuses</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="active">Active</option>
+<option value="overdue">Overdue</option>
+<option value="completed">Completed</option>
+<option value="rejected">Rejected</option>
+<option value="cancelled">Cancelled</option>
+</select>
+</div>
+
+<div class="loan-filter-group">
+<label class="loan-filter-label" for="loanFilterPayment">Payment Method</label>
+<select id="loanFilterPayment" class="loan-filter-select">
+<option value="">All Methods</option>
+<option value="installment">Installment</option>
+<option value="full_payment">Full Payment</option>
+</select>
+</div>
+
+<div class="loan-filter-group">
+<label class="loan-filter-label" for="loanFilterCategory">Category</label>
+<select id="loanFilterCategory" class="loan-filter-select">
+<option value="">All Categories</option>
+<?php foreach($categories as $filterCategory):
+$filterCategoryName=trim((string)($filterCategory['name']??$filterCategory['category_name']??''));
+if($filterCategoryName==='')continue;
+?>
+<option value="<?=htmlspecialchars(strtolower($filterCategoryName),ENT_QUOTES,'UTF-8')?>"><?=htmlspecialchars($filterCategoryName)?></option>
+<?php endforeach; ?>
+</select>
+</div>
+
+<div class="loan-filter-group">
+<label class="loan-filter-label" for="loanFilterDueFrom">Due Date From</label>
+<input type="date" id="loanFilterDueFrom" class="loan-filter-input">
+</div>
+
+<div class="loan-filter-group">
+<label class="loan-filter-label" for="loanFilterDueTo">Due Date To</label>
+<input type="date" id="loanFilterDueTo" class="loan-filter-input">
+</div>
+
+<div class="loan-filter-group loan-filter-search">
+<label class="loan-filter-label" for="loanFilterSort">Sort By</label>
+<select id="loanFilterSort" class="loan-filter-select">
+<option value="default">Default order</option>
+<option value="due_asc">Due date — soonest first</option>
+<option value="due_desc">Due date — latest first</option>
+<option value="principal_desc">Principal — highest first</option>
+<option value="principal_asc">Principal — lowest first</option>
+<option value="payable_desc">Total payable — highest first</option>
+<option value="payable_asc">Total payable — lowest first</option>
+<option value="borrower_asc">Borrower name — A to Z</option>
+<option value="borrower_desc">Borrower name — Z to A</option>
+</select>
+</div>
+
+</div>
+
+<div class="loan-filter-footer">
+<div class="loan-filter-count" id="loanFilterCount">Showing <strong><?=number_format($totalLoans)?></strong> of <strong><?=number_format($totalLoans)?></strong> loans</div>
+<button type="button" class="loan-filter-reset" id="loanFilterReset">Reset Filters</button>
+</div>
+
+</div>
+
+<div class="table-container" style="margin-top:20px" id="loansTableContainer">
+
+<table id="loansTable">
 
 <thead>
 <tr>
@@ -403,9 +507,10 @@ foreach($loans as $loan){
 
 <?php
 $js=fn($v)=>htmlspecialchars(json_encode($v,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT),ENT_QUOTES,'UTF-8');
+$attr=fn($v)=>htmlspecialchars(strtolower(trim((string)$v)),ENT_QUOTES,'UTF-8');
 ?>
 
-<?php foreach($loans as $loan): ?>
+<?php foreach($loans as $rowIndex=>$loan): ?>
 
 <?php
 
@@ -448,9 +553,24 @@ if(
     $displayStatus='overdue';
 }
 
+$rowPaymentKey=strtolower(trim((string)$paymentType));
+
+if($rowPaymentKey==='')
+    $rowPaymentKey='installment';
+
 ?>
 
-<tr>
+<tr
+    data-order="<?=(int)$rowIndex?>"
+    data-loan-number="<?=$attr($loanNumber)?>"
+    data-borrower="<?=$attr($borrowerName)?>"
+    data-status="<?=$attr($displayStatus)?>"
+    data-payment="<?=$attr($rowPaymentKey)?>"
+    data-category="<?=$attr($category)?>"
+    data-due="<?=$systemDueDate?htmlspecialchars(substr((string)$systemDueDate,0,10),ENT_QUOTES,'UTF-8'):''?>"
+    data-principal="<?=$principal?>"
+    data-payable="<?=$payable?>"
+>
 
 <td><span class="loan-number"><?=htmlspecialchars($loanNumber)?></span></td>
 
@@ -567,6 +687,11 @@ if(
 
 </div>
 
+<div class="loan-filter-empty" id="loanFilterEmpty">
+<h3>No loans match your filters</h3>
+<p>Try changing or resetting the filters above.</p>
+</div>
+
 <?php endif; ?>
 
 </div>
@@ -635,9 +760,9 @@ if(
 <div class="form-group">
 <label>Term Period</label>
 <select id="edit_term_period" name="term_period" required>
+<option value="every_15_days">Every 15 Days</option>
 <option value="days">Days</option>
 <option value="weeks">Weeks</option>
-<option value="every_15_days">Every 15 Days</option>
 <option value="months">Months</option>
 <option value="years">Years</option>
 </select>
@@ -785,9 +910,9 @@ $balance=(float)($account['balance']??0);
 <div class="form-group">
 <label>Term Period</label>
 <select id="term_period" name="term_period" required>
+<option value="every_15_days">Every 15 Days</option>
 <option value="days">Days</option>
 <option value="weeks">Weeks</option>
-<option value="every_15_days">Every 15 Days</option>
 <option value="months" selected>Months</option>
 <option value="years">Years</option>
 </select>
@@ -1034,8 +1159,33 @@ function createStatusBadge(v){
     return `<span class="loan-status loan-status-${escapeHtml(v)}">${escapeHtml(formatText(v))}</span>`;
 }
 
+/*
+|--------------------------------------------------------------------------
+| FIRST PAYMENT DATE — AUTO-CALCULATION STATE
+|--------------------------------------------------------------------------
+| true  = the user typed in the First Payment Date field themselves,
+|         so auto-calculation must NOT overwrite it.
+| false = the field is still "automatic" and keeps updating whenever
+|         Release Date or Term Period changes.
+|--------------------------------------------------------------------------
+*/
+
+let firstPaymentManuallySet=false;
+
 function openCreateLoanModal(){
+
+    /* Start every new loan with a fresh, automatic First Payment Date. */
+
+    firstPaymentManuallySet=false;
+
+    const firstPaymentField=document.getElementById('first_payment_date');
+
+    if(firstPaymentField)
+        firstPaymentField.value='';
+
     document.getElementById('createLoanModal')?.classList.add('active');
+
+    updateAutomaticFirstPaymentDate();
 }
 
 function closeCreateLoanModal(e){
@@ -1212,8 +1362,28 @@ function formatDisplayDate(d){
     return d?d.toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}):'-';
 }
 
+/*
+|--------------------------------------------------------------------------
+| AUTO-CALCULATE FIRST PAYMENT DATE
+|--------------------------------------------------------------------------
+| First payment = Release Date + 1 Term Period.
+| (The Term number only affects the FINAL due date, not the first one.)
+|
+| Keeps recalculating whenever Release Date or Term Period changes,
+| until the user types into the First Payment Date field themselves.
+|--------------------------------------------------------------------------
+*/
+
 function updateAutomaticFirstPaymentDate(){
-    if(!releaseDateInput||!firstPaymentInput||!termPeriodInput||!releaseDateInput.value||firstPaymentInput.value)return;
+
+    if(!releaseDateInput||!firstPaymentInput||!termPeriodInput)return;
+
+    if(firstPaymentManuallySet)return;
+
+    if(!releaseDateInput.value){
+        firstPaymentInput.value='';
+        return;
+    }
 
     const d=parseLocalDate(releaseDateInput.value);
 
@@ -1221,7 +1391,18 @@ function updateAutomaticFirstPaymentDate(){
         firstPaymentInput.value=formatDateForInput(addPaymentPeriod(d,termPeriodInput.value,1));
 }
 
+/*
+| Setting .value from JavaScript does NOT fire an "input" event, so this
+| only runs when the USER types or picks a date themselves. If they clear
+| the field it goes back to automatic mode.
+*/
+
+firstPaymentInput?.addEventListener('input',()=>{
+    firstPaymentManuallySet=firstPaymentInput.value!=='';
+});
+
 releaseDateInput?.addEventListener('change',updateAutomaticFirstPaymentDate);
+releaseDateInput?.addEventListener('input',updateAutomaticFirstPaymentDate);
 termPeriodInput?.addEventListener('change',updateAutomaticFirstPaymentDate);
 
 function calculateFinalDueDate(firstPaymentDateValue,term,termPeriod){
@@ -1571,6 +1752,176 @@ document.addEventListener('keydown',e=>{
         closeLoanActions();
     }
 });
+
+/*
+|--------------------------------------------------------------------------
+| LOAN FILTERS AND SORTING
+|--------------------------------------------------------------------------
+| Works on the rows already on the page. Each <tr> carries data-* values
+| (loan number, borrower, status, payment method, category, due date,
+| principal, payable) that are compared here.
+|--------------------------------------------------------------------------
+*/
+
+const loanTableBody=document.querySelector('#loansTable tbody');
+const loanRows=loanTableBody?Array.from(loanTableBody.querySelectorAll('tr')):[];
+
+const loanFilters={
+    search:document.getElementById('loanFilterSearch'),
+    status:document.getElementById('loanFilterStatus'),
+    payment:document.getElementById('loanFilterPayment'),
+    category:document.getElementById('loanFilterCategory'),
+    dueFrom:document.getElementById('loanFilterDueFrom'),
+    dueTo:document.getElementById('loanFilterDueTo'),
+    sort:document.getElementById('loanFilterSort')
+};
+
+function compareLoanRows(a,b,mode){
+
+    const num=(row,key)=>Number(row.dataset[key]||0);
+
+    switch(mode){
+
+        case 'due_asc':
+        case 'due_desc':{
+            const da=a.dataset.due||'';
+            const db=b.dataset.due||'';
+
+            if(da&&!db)return -1;
+            if(!da&&db)return 1;
+
+            if(da!==db)
+                return mode==='due_asc'?da.localeCompare(db):db.localeCompare(da);
+
+            break;
+        }
+
+        case 'principal_desc':
+            if(num(a,'principal')!==num(b,'principal'))
+                return num(b,'principal')-num(a,'principal');
+            break;
+
+        case 'principal_asc':
+            if(num(a,'principal')!==num(b,'principal'))
+                return num(a,'principal')-num(b,'principal');
+            break;
+
+        case 'payable_desc':
+            if(num(a,'payable')!==num(b,'payable'))
+                return num(b,'payable')-num(a,'payable');
+            break;
+
+        case 'payable_asc':
+            if(num(a,'payable')!==num(b,'payable'))
+                return num(a,'payable')-num(b,'payable');
+            break;
+
+        case 'borrower_asc':
+        case 'borrower_desc':{
+            const c=(a.dataset.borrower||'').localeCompare(b.dataset.borrower||'');
+
+            if(c!==0)
+                return mode==='borrower_asc'?c:-c;
+
+            break;
+        }
+    }
+
+    return num(a,'order')-num(b,'order');
+}
+
+function applyLoanFilters(){
+
+    if(!loanTableBody)return;
+
+    const search=(loanFilters.search?.value||'').trim().toLowerCase();
+    const status=loanFilters.status?.value||'';
+    const payment=loanFilters.payment?.value||'';
+    const category=loanFilters.category?.value||'';
+    const dueFrom=loanFilters.dueFrom?.value||'';
+    const dueTo=loanFilters.dueTo?.value||'';
+    const sortMode=loanFilters.sort?.value||'default';
+
+    let visible=0;
+
+    loanRows.forEach(row=>{
+
+        const d=row.dataset;
+        let show=true;
+
+        if(search&&!(d.loanNumber.includes(search)||d.borrower.includes(search)))
+            show=false;
+
+        if(show&&status&&d.status!==status)
+            show=false;
+
+        if(show&&payment&&d.payment!==payment)
+            show=false;
+
+        if(show&&category&&d.category!==category)
+            show=false;
+
+        if(show&&(dueFrom||dueTo)){
+
+            /* Loans without a due date can't match a date range. */
+
+            if(!d.due){
+                show=false;
+            }else{
+                if(dueFrom&&d.due<dueFrom)show=false;
+                if(dueTo&&d.due>dueTo)show=false;
+            }
+        }
+
+        row.style.display=show?'':'none';
+
+        if(show)visible++;
+    });
+
+    /* Re-order rows according to the chosen sort. */
+
+    loanRows
+        .slice()
+        .sort((a,b)=>compareLoanRows(a,b,sortMode))
+        .forEach(row=>loanTableBody.appendChild(row));
+
+    /* Count + empty state. */
+
+    const total=loanRows.length;
+    const countEl=document.getElementById('loanFilterCount');
+    const emptyEl=document.getElementById('loanFilterEmpty');
+    const tableBox=document.getElementById('loansTableContainer');
+
+    if(countEl)
+        countEl.innerHTML='Showing <strong>'+visible.toLocaleString()+'</strong> of <strong>'+total.toLocaleString()+'</strong> loan'+(total!==1?'s':'');
+
+    if(emptyEl)
+        emptyEl.style.display=visible===0?'block':'none';
+
+    if(tableBox)
+        tableBox.style.display=visible===0?'none':'';
+}
+
+function resetLoanFilters(){
+
+    if(loanFilters.search)loanFilters.search.value='';
+    if(loanFilters.status)loanFilters.status.value='';
+    if(loanFilters.payment)loanFilters.payment.value='';
+    if(loanFilters.category)loanFilters.category.value='';
+    if(loanFilters.dueFrom)loanFilters.dueFrom.value='';
+    if(loanFilters.dueTo)loanFilters.dueTo.value='';
+    if(loanFilters.sort)loanFilters.sort.value='default';
+
+    applyLoanFilters();
+}
+
+loanFilters.search?.addEventListener('input',applyLoanFilters);
+
+['status','payment','category','dueFrom','dueTo','sort'].forEach(key=>{
+    loanFilters[key]?.addEventListener('change',applyLoanFilters);
+});
+
+document.getElementById('loanFilterReset')?.addEventListener('click',resetLoanFilters);
 
 updateAutomaticFirstPaymentDate();
 updateAccountBalanceHint();

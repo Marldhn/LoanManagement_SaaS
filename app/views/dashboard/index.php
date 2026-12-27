@@ -2078,12 +2078,12 @@ require APP_PATH .
 
 
                 <a
-                    href="index.php?url=loans/index"
-                    class="lm-view-button"
-                >
-                    View Loans
-                    <span>→</span>
-                </a>
+    href="index.php?url=loans"
+    class="lm-view-button"
+>
+    View Loans
+    <span>→</span>
+</a>
 
 
             </div>

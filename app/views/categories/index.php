@@ -71,6 +71,8 @@ $currentUrl = $currentUrl ?? ($_GET['url'] ?? 'categories');
         --lm-brass-soft: #F7EFD9;
         --lm-forest: #1F7A52;
         --lm-forest-soft: #E7F3EC;
+        --lm-rust: #B5451C;
+        --lm-rust-soft: #FBEAE2;
         --lm-danger: #B0392E;
         --lm-danger-soft: #FBEBE8;
         --lm-info: #2E5C8A;
@@ -87,6 +89,77 @@ $currentUrl = $currentUrl ?? ($_GET['url'] ?? 'categories');
     .page-header h1 {
         font-family: var(--lm-font-serif);
         font-weight: 600;
+    }
+
+
+    /* =====================================================
+       CATEGORY TYPE + STATUS BADGES
+       Loan = blue, Expense = orange-red, Both = gold.
+       Each type also has its own symbol, so it is easy to
+       tell them apart even without relying on color.
+    ====================================================== */
+
+    .category-type,
+    .category-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .category-type::before {
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .category-type-loan {
+        background: var(--lm-info-soft);
+        color: var(--lm-info);
+    }
+
+    .category-type-loan::before {
+        content: "₱";
+    }
+
+    .category-type-expense {
+        background: var(--lm-rust-soft);
+        color: var(--lm-rust);
+    }
+
+    .category-type-expense::before {
+        content: "−";
+    }
+
+    .category-type-both {
+        background: var(--lm-brass-soft);
+        color: var(--lm-brass-ink);
+    }
+
+    .category-type-both::before {
+        content: "⇄";
+    }
+
+    .category-status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .category-status-active {
+        background: var(--lm-forest-soft);
+        color: var(--lm-forest);
+    }
+
+    .category-status-inactive {
+        background: var(--lm-line-soft);
+        color: var(--lm-ink-500);
     }
 
 
@@ -462,25 +535,28 @@ $currentUrl = $currentUrl ?? ($_GET['url'] ?? 'categories');
 
                             <?php
 
-                            $type =
-                                $category['type']
-                                ?? 'both';
+                            $type = strtolower(
+                                trim(
+                                    (string) (
+                                        $category['type']
+                                        ?? 'both'
+                                    )
+                                )
+                            );
+
+                            if (
+                                !in_array(
+                                    $type,
+                                    ['loan', 'expense', 'both'],
+                                    true
+                                )
+                            ) {
+                                $type = 'both';
+                            }
 
                             ?>
 
-                            <span class="status
-                                <?php
-
-                                if ($type === 'expense') {
-                                    echo 'status-pending';
-                                } elseif ($type === 'loan') {
-                                    echo 'status-approved';
-                                } else {
-                                    echo 'status-active';
-                                }
-
-                                ?>
-                            ">
+                            <span class="category-type category-type-<?= $type ?>">
 
                                 <?= htmlspecialchars(
                                     ucfirst($type)
@@ -499,13 +575,13 @@ $currentUrl = $currentUrl ?? ($_GET['url'] ?? 'categories');
                                 === 'active'
                             ): ?>
 
-                                <span class="status status-active">
+                                <span class="category-status category-status-active">
                                     Active
                                 </span>
 
                             <?php else: ?>
 
-                                <span class="status status-inactive">
+                                <span class="category-status category-status-inactive">
                                     Inactive
                                 </span>
 
